@@ -1,0 +1,40 @@
+  .pos 0
+  irmovq stack, %rsp
+  call main
+  halt
+
+  .align 8
+# Source block
+src:
+  .quad 0x00a
+  .quad 0x0b0
+  .quad 0xc00
+# Destination block
+dest:
+  .quad 0x111
+  .quad 0x222
+  .quad 0x333
+mfun:
+    pushq %rcx
+    irmovq $0,%rax
+loop:
+    mrmovq (%rdi),%rcx
+    rmmovq %rcx,(%rsi)
+    xorq %rcx,%rax
+    irmovq $8,%rcx
+    addq %rcx,%rdi
+    addq %rcx,%rsi
+    irmovq $1,%rcx
+    subq %rcx,%rdx
+    jne loop
+    popq %rcx
+    ret
+main:
+    irmovq src,%rdi
+    irmovq dest,%rsi
+    irmovq 3,%rdx
+    call mfun
+    ret
+  # Stack starts here and grows to lower addresses
+        .pos 0x200
+stack:
